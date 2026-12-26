@@ -5046,8 +5046,9 @@
     }
     .rs-inline-end-section {
       position: relative;
+      z-index: 3;
       width: 100%;
-      margin-top: -6px;
+      margin-top: -12px;
       background: #FD8627;
       color: #FFFFFF;
       min-height: 100dvh;
@@ -5138,10 +5139,17 @@
       box-shadow: 0 14px 36px rgba(52, 30, 18, 0.14);
     }
     .ie-card-hd {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 10.5px; font-weight: 700; letter-spacing: 0.10em; color: #8C6B56;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; color: #8C6B56;
       padding-bottom: 12px; border-bottom: 1px solid rgba(145, 78, 32, 0.16);
       margin-bottom: 4px;
+    }
+    .ie-chord-pills {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 820px;
     }
     .ie-row {
       display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 14px;
@@ -5200,15 +5208,125 @@
     body:not(.mode-cover):not(.mode-end) #cq-topo-canvas { display: block; }
 
     @media (max-width: 780px) {
-      #river-stage { top: 0; bottom: 0; }
+      #river-stage {
+        top: 0;
+        bottom: 0;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+      }
       .rf-hint { display: none; }
       .rf-chapters { justify-content: flex-start; }
-      .rs-sheet { padding: 0 6px 40px 6px; }
+      .rs-sheet { padding: 0 4px 0 4px; }
+      .rs-inline-end-section {
+        margin-top: -14px;
+        padding: 40px 14px calc(56px + env(safe-area-inset-bottom, 0px)) 14px;
+      }
+      .ie-top-bar { gap: 8px; padding-bottom: 12px; }
+      .ie-kicker { font-size: 10px; letter-spacing: 0.10em; }
+      .ie-author { font-size: 10px; padding: 3px 8px; }
+      .ie-h1 { font-size: clamp(22px, 6.2vw, 28px); }
+      .ie-idx { font-size: 14px; }
+      .ie-card-light { padding: 16px 14px; }
+      .ie-card-hd { font-size: 10px; letter-spacing: 0.06em; padding-bottom: 10px; }
+      .ie-chord-pills { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .ie-brief-metric { font-size: 13px; line-height: 1.62; }
       .rs-bottom-grid { grid-template-columns: 1fr; gap: 6px; padding: 4px 10px 0 10px; }
       .rs-bcol { border-right: none; padding: 20px 4px 14px 4px; }
       .rs-bcol:first-child, .rs-bcol:last-child { padding-left: 4px; padding-right: 4px; }
       .rs-bcol::before { left: 4px; }
       .rs-bcol-num { font-size: 28px; }
+
+      /* 移动端详情弹窗适配 */
+      #river-detail-modal { padding: 8px; }
+      .rdm-dialog, .rdm-dialog.rdm-wide {
+        width: 100%;
+        max-height: calc(100dvh - 16px);
+        border-radius: 8px;
+      }
+      .rdm-head {
+        padding: 10px 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .rdm-body { padding: 12px 12px 20px 12px; }
+      .rdm-nav-btn { height: 28px; padding: 0 8px; font-size: 10.5px; }
+      .rdm-close-btn { width: 28px; height: 28px; }
+
+      /* 移动端卡片多栏自动单列堆叠，避免图表挤压 */
+      #rdm-content .grid-2,
+      #rdm-content .split-2,
+      #rdm-content .kpi-row-4 {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .ie-chord-pills { grid-template-columns: repeat(2, 1fr); }
+      .ie-author { font-size: 9.5px; }
+    }
+
+    /* 移动端 / 触屏防闪烁专项优化（彻底消除 iOS Safari & 微信 WKWebView mask-image + preserve-3d 瓦片闪烁） */
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      .cover-poster {
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      .cover-poster::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(circle at 50% 50%, rgba(253, 134, 39, 0.14) 0%, rgba(253, 134, 39, 0.04) 42%, transparent 72%);
+      }
+      .cover-bg-parallax {
+        inset: 0 !important;
+        transform: none !important;
+        transform-style: flat !important;
+        will-change: auto !important;
+      }
+      .cover-bg-lit,
+      .cover-bg-wave {
+        display: none !important;
+        -webkit-mask-image: none !important;
+        mask-image: none !important;
+      }
+      .cover-bg-text {
+        inset: 14px 12px !important;
+        font-size: clamp(13px, 3.6vw, 18px) !important;
+        line-height: 1.5 !important;
+        opacity: 0.12 !important;
+        transform: translateZ(0);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+      }
+      .cover-title-layer {
+        will-change: auto !important;
+        transform: none !important;
+      }
+      .cover-box-tl {
+        top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+        left: 12px !important;
+      }
+      .cover-box-tr {
+        top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+        right: 12px !important;
+      }
+      .cover-box-bl {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+        font-size: clamp(32px, 10vw, 52px) !important;
+      }
+      .cover-box-br {
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+        right: 12px !important;
+      }
+      .btn3d-scene {
+        --btn-size: clamp(198px, 56vw, 256px);
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
     }
     @media (max-height: 560px) and (orientation: landscape) {
       #river-stage { top: 0; bottom: 0; }
@@ -5749,8 +5867,11 @@
     }
 
     function resizeCanvas() {
-      cw = window.innerWidth;
-      ch = window.innerHeight;
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      if (cw > 0 && Math.abs(nextW - cw) < 2 && Math.abs(nextH - ch) < 140) return;
+      cw = nextW;
+      ch = nextH;
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.floor(cw * dpr);
       canvas.height = Math.floor(ch * dpr);
@@ -8026,34 +8147,39 @@
           shadow.style.transform = `translate3d(${shX.toFixed(1)}px, ${shY.toFixed(1)}px, -52px) scale(${sc.toFixed(3)})`;
         }
 
-        // 背景放大文字墙与按钮的 3D 视差、磁吸缩放与视角橘光联动
-        if (bgPar) {
-          const bx = (this.rotY * 0.44).toFixed(2);
-          const by = (-this.rotX * 0.44).toFixed(2);
-          const bScale = (1.02 + this.holdProgress * 0.055 - this.clickRecoil * 0.012).toFixed(4);
-          const bTiltX = (this.rotX * 0.09).toFixed(2);
-          const bTiltY = (this.rotY * 0.09).toFixed(2);
-          bgPar.style.transform = `perspective(1200px) translate3d(${bx}px, ${by}px, 0) rotateX(${bTiltX}deg) rotateY(${bTiltY}deg) scale(${bScale})`;
-        }
-        if (bgLit) {
-          const spotX = Math.max(12, Math.min(88, 50 + this.rotY * 0.48));
-          const spotY = Math.max(12, Math.min(88, 50 - this.rotX * 0.48));
-          const spotR = 25 + this.pressDepth * 7 + this.holdProgress * 72;
-          const spotOp = 0.76 + this.holdProgress * 0.24;
-          bgLit.style.setProperty('--spot-x', `${spotX.toFixed(1)}%`);
-          bgLit.style.setProperty('--spot-y', `${spotY.toFixed(1)}%`);
-          bgLit.style.setProperty('--spot-r', `${spotR.toFixed(1)}%`);
-          bgLit.style.setProperty('--spot-op', spotOp.toFixed(2));
-        }
-        if (bgWave) {
-          bgWave.style.setProperty('--wave-r', `${(this.waveProgress * 88).toFixed(1)}%`);
-          bgWave.style.setProperty('--wave-op', this.waveOpacity.toFixed(3));
-        }
-        if (titleLayer) {
-          const tx = (-this.rotY * 0.20).toFixed(2);
-          const ty = (this.rotX * 0.20).toFixed(2);
-          const tScale = (1 + this.clickRecoil * 0.014 - this.holdProgress * 0.022).toFixed(4);
-          titleLayer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${tScale})`;
+        // 移动端/触屏跳过全屏文字墙 3D 视差与径向遮罩高频重绘，彻底根治 iOS/微信背景乱闪
+        const isMobileTouch = window.matchMedia && window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches;
+        if (!isMobileTouch) {
+          if (bgPar) {
+            const bx = (this.rotY * 0.44).toFixed(2);
+            const by = (-this.rotX * 0.44).toFixed(2);
+            const bScale = (1.02 + this.holdProgress * 0.055 - this.clickRecoil * 0.012).toFixed(4);
+            const bTiltX = (this.rotX * 0.09).toFixed(2);
+            const bTiltY = (this.rotY * 0.09).toFixed(2);
+            bgPar.style.transform = `perspective(1200px) translate3d(${bx}px, ${by}px, 0) rotateX(${bTiltX}deg) rotateY(${bTiltY}deg) scale(${bScale})`;
+          }
+          if (bgLit) {
+            const spotX = Math.max(12, Math.min(88, 50 + this.rotY * 0.48));
+            const spotY = Math.max(12, Math.min(88, 50 - this.rotX * 0.48));
+            const spotR = 25 + this.pressDepth * 7 + this.holdProgress * 72;
+            const spotOp = 0.76 + this.holdProgress * 0.24;
+            bgLit.style.setProperty('--spot-x', `${spotX.toFixed(1)}%`);
+            bgLit.style.setProperty('--spot-y', `${spotY.toFixed(1)}%`);
+            bgLit.style.setProperty('--spot-r', `${spotR.toFixed(1)}%`);
+            bgLit.style.setProperty('--spot-op', spotOp.toFixed(2));
+          }
+          if (bgWave) {
+            bgWave.style.setProperty('--wave-r', `${(this.waveProgress * 88).toFixed(1)}%`);
+            bgWave.style.setProperty('--wave-op', this.waveOpacity.toFixed(3));
+          }
+          if (titleLayer) {
+            const tx = (-this.rotY * 0.20).toFixed(2);
+            const ty = (this.rotX * 0.20).toFixed(2);
+            const tScale = (1 + this.clickRecoil * 0.014 - this.holdProgress * 0.022).toFixed(4);
+            titleLayer.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${tScale})`;
+            titleLayer.style.setProperty('--charge-glow', (this.holdProgress + this.clickRecoil * 0.45).toFixed(2));
+          }
+        } else if (titleLayer) {
           titleLayer.style.setProperty('--charge-glow', (this.holdProgress + this.clickRecoil * 0.45).toFixed(2));
         }
       },
@@ -12938,9 +13064,12 @@
 
       resize() {
         if (!this.canvas) return;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        if (this.w > 0 && Math.abs(nextW - this.w) < 2 && Math.abs(nextH - this.h) < 140) return;
         this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.w = window.innerWidth;
-        this.h = window.innerHeight;
+        this.w = nextW;
+        this.h = nextH;
         this.canvas.width = Math.max(1, Math.floor(this.w * this.dpr));
         this.canvas.height = Math.max(1, Math.floor(this.h * this.dpr));
       },
@@ -14270,7 +14399,7 @@
                 <text id="ie-chord-hub-t" x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#341E12" font-size="14" font-weight="800">全案关联</text>
                 <text id="ie-chord-hub-v" x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#D95F14" font-size="10.5" font-weight="700" class="mono">6 支柱 · 12 联结</text>
               </svg>
-              <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:820px;">
+              <div class="ie-chord-pills">
                 ${nodes.map(nd => `
                   <button type="button" data-ch-pill="${nd.id}" onmouseenter="window.focusEndChord(${nd.id},-1)" onmouseleave="window.focusEndChord(-1,-1)" onclick="window.focusEndChord(${nd.id},-1)" style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;border:1px solid #EFE2D5;background:#FFFCF9;cursor:pointer;text-align:left;transition:all 0.2s;">
                     <span style="width:8px;height:8px;border-radius:2px;background:${nd.color};flex-shrink:0;"></span>
@@ -14448,8 +14577,11 @@
               mFace.setAttribute('opacity', fade.toFixed(3));
             }
 
-            const endBoost = pct > 0.72 ? Math.pow((pct - 0.72) / 0.28, 1.35) * 2100 : 0;
-            this.targetRevealY = Math.min(RS_SVG_H + 2100, Math.max(1280, focalSvgY + endBoost));
+            const nearEnd = focalSvgY > RS_SVG_H - 2200
+              ? Math.pow(Math.min(1, (focalSvgY - (RS_SVG_H - 2200)) / 1400), 1.15) * 2800
+              : 0;
+            const endBoost = Math.max(nearEnd, pct > 0.72 ? Math.pow((pct - 0.72) / 0.28, 1.35) * 2400 : 0);
+            this.targetRevealY = Math.min(RS_SVG_H + 2800, Math.max(1280, focalSvgY + endBoost));
 
             const alpha = 1 - Math.exp(-8.6 * dt);
             this.smoothRevealY += (this.targetRevealY - this.smoothRevealY) * alpha;
